@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ramadan Mafia — Online Card Game (Copy Room ID)</title>
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,Segoe UI,Arial;background:#070b16;color:#e6e9f2}
+    .page{display:none;min-height:100vh}
+    .page.active{display:block}
+    .center{max-width:1160px;margin:0 auto;padding:22px}
+
+    .panel{
+      position:relative;
+      border-radius:22px;
+      background:
+        radial-gradient(900px 260px at 20% -10%, rgba(99,102,241,.35), transparent 60%),
+        radial-gradient(800px 260px at 90% 0%, rgba(34,211,238,.18), transparent 55%),
+        linear-gradient(180deg, rgba(20,26,48,.95), rgba(10,14,28,.95));
+      border:1px solid rgba(120,140,190,.22);
+      box-shadow:0 20px 70px rgba(0,0,0,.45);
+      overflow:hidden;
+    }
+    .panel::before{
+      content:"";
+      position:absolute;inset:-2px;
+      background:linear-gradient(135deg, rgba(99,102,241,.40), rgba(34,211,238,.22), rgba(236,72,153,.20));
+      filter:blur(26px);
+      opacity:.55;
+      pointer-events:none;
+    }
+    .panel > .inner{position:relative;padding:18px}
+
+    .card{
+      border-radius:18px;
+      background:
+        radial-gradient(520px 200px at 20% 0%, rgba(34,211,238,.13), transparent 60%),
+        radial-gradient(520px 200px at 90% 0%, rgba(99,102,241,.18), transparent 55%),
+        linear-gradient(180deg, rgba(15,20,40,.96), rgba(9,12,24,.96));
+      border:1px solid rgba(120,140,190,.22);
+      box-shadow:0 16px 40px rgba(0,0,0,.35);
+      padding:14px;
+    }
+
+    h1{margin:0 0 10px;font-size:20px;letter-spacing:.2px}
+    h2{margin:14px 0 8px;font-size:13px;color:#cdd6f6;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+    .muted{color:#aab3d5}
+    .row{margin:10px 0}
+    label{display:block;font-size:12px;color:#aab3d5;margin-bottom:6px}
+
+    input,button,select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(120,140,190,.24);
+      background:rgba(6,8,16,.75);
+      color:#e6e9f2;
+      outline:none;
+      backdrop-filter: blur(6px);
+    }
+    input:focus,select:focus{
+      border-color:rgba(99,102,241,.65);
+      box-shadow:0 0 0 3px rgba(99,102,241,.20);
+    }
+
+    button{
+      cursor:pointer;
+      font-weight:900;
+      letter-spacing:.2px;
+      background:linear-gradient(180deg, rgba(31,41,80,.95), rgba(17,25,55,.95));
+    }
+    button:hover{filter:brightness(1.06)}
+    button.primary{
+      background:linear-gradient(135deg, rgba(99,102,241,.96), rgba(34,211,238,.70));
+      border-color:rgba(99,102,241,.55);
+    }
+    button.good{
+      background:linear-gradient(135deg, rgba(34,197,94,.92), rgba(16,185,129,.70));
+      border-color:rgba(34,197,94,.55);
+    }
+    button.bad{
+      background:linear-gradient(135deg, rgba(239,68,68,.92), rgba(244,63,94,.70));
+      border-color:rgba(239,68,68,.55);
+    }
+    button:disabled{opacity:.55;cursor:not-allowed;filter:none}
+
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid rgba(120,140,190,.24);
+      background:rgba(6,8,16,.55);
+      color:#d6ddff;font-size:12px
+    }
+    .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+    .status{
+      padding:10px;border-radius:14px;
+      border:1px dashed rgba(120,140,190,.28);
+      background:rgba(6,8,16,.55);
+      color:#cdd6f6;line-height:1.35
+    }
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid3{display:grid;grid-template-columns:1.1fr .9fr .9fr;gap:12px}
+    .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .list{display:flex;flex-direction:column;gap:8px}
+
+    .player{
+      display:flex;justify-content:space-between;gap:10px;align-items:center;
+      padding:10px;border-radius:16px;
+      background:rgba(6,8,16,.55);
+      border:1px solid rgba(120,140,190,.22);
+    }
+    .name{font-weight:900}
+    .small{font-size:12px;color:#aab3d5}
+    .alive{color:#34d399}
+    .dead{color:#fb7185}
+
+    .roleCard{
+      position:relative;
+      border-radius:20px;
+      overflow:hidden;
+      border:1px solid rgba(120,140,190,.22);
+      background:
+        radial-gradient(700px 260px at 20% 0%, rgba(99,102,241,.30), transparent 60%),
+        radial-gradient(650px 260px at 100% 0%, rgba(34,211,238,.18), transparent 55%),
+        linear-gradient(180deg, rgba(12,16,34,.96), rgba(7,10,20,.96));
+      padding:14px;
+      box-shadow:0 18px 45px rgba(0,0,0,.35);
+    }
+    .roleTop{display:flex;gap:12px;align-items:center}
+    .roleBadge{
+      width:74px;height:74px;border-radius:18px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:34px;
+      border:1px solid rgba(120,140,190,.25);
+      background:
+        radial-gradient(120px 80px at 30% 10%, rgba(255,255,255,.12), transparent 55%),
+        linear-gradient(135deg, rgba(99,102,241,.35), rgba(34,211,238,.18));
+    }
+    .roleTitle{margin:0;font-size:16px;font-weight:950}
+    .roleTeam{margin-top:6px}
+    .roleDesc{margin:10px 0 0;color:#d3dafb;font-size:13px;line-height:1.45}
+    .teamGood{color:#34d399;font-weight:900}
+    .teamBad{color:#fb7185;font-weight:900}
+
+    .actions{display:grid;gap:10px;margin-top:12px}
+    .hint{font-size:12px;color:#aab3d5;line-height:1.45}
+
+    .chatbox{
+      height:290px;overflow:auto;
+      padding:10px;border-radius:16px;
+      border:1px solid rgba(120,140,190,.22);
+      background:rgba(6,8,16,.55);
+    }
+    .msg{margin:8px 0}
+    .msg b{color:#93c5fd}
+
+    details{
+      border:1px solid rgba(120,140,190,.22);
+      border-radius:16px;
+      background:rgba(6,8,16,.45);
+      padding:10px;
+    }
+    summary{cursor:pointer;font-weight:900;color:#e6e9f2}
+    ul{margin:10px 0 0 18px;color:#d3dafb}
+    li{margin:6px 0}
+
+    /* ✅ Copy Room ID button in topbar */
+    .copyBtn{
+      width:auto;
+      padding:8px 12px;
+      border-radius:999px;
+      white-space:nowrap;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .spacer{height:6px}
+    @media (max-width: 980px){
+      .grid2,.grid3{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAGE 1: LOBBY -->
+<section id="pageLobby" class="page active">
+  <div class="center">
+    <div class="panel">
+      <div class="inner">
+        <h1>🌙 Ramadan Mafia — Online Card Game</h1>
+        <div class="muted">Create a room, join with an ID, then play with cards + chat.</div>
+
+        <div class="spacer"></div>
+
+        <details open>
+          <summary>How to Play (Quick)</summary>
+          <ul>
+            <li><b>Win:</b> Good wins if the Thief is exiled. Thief wins if bad ≥ good.</li>
+            <li><b>Loop:</b> Night (actions) → Day (chat + vote) → repeat.</li>
+            <li><b>Roles:</b> 🕶️ Thief · 🤲 Healer · 🛡️ Guard · 🕌 Citizen</li>
+          </ul>
+        </details>
+
+        <div class="spacer"></div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Your Setup</h2>
+            <div class="row">
+              <label>Your name</label>
+              <input id="myName" maxlength="20" value="Player" />
+            </div>
+
+            <h2>Host</h2>
+            <button class="primary" id="btnHost">Create Room</button>
+
+            <h2>Join</h2>
+            <div class="row">
+              <label>Paste Host ID</label>
+              <input id="hostId" placeholder="Example: a1b2c3d4..." />
+            </div>
+            <button id="btnJoin">Join Room</button>
+
+            <div class="row">
+              <div class="status" id="status">Not connected.</div>
+            </div>
+
+            <div class="hint">
+              Tip: open this file in two tabs for testing. Tab 1 Host, Tab 2 Join.
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Room Preview</h2>
+            <div class="topbar">
+              <span class="pill">You: <span id="youId" class="k">—</span></span>
+              <span class="pill">Host: <span id="hostPill" class="k">—</span></span>
+              <span class="pill">Players: <span id="playerCount">0</span></span>
+            </div>
+            <div class="list" id="playersList"></div>
+            <div class="hint" style="margin-top:10px">
+              Host can start with <b>2 players</b> (for quick testing).
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 2: GAME -->
+<section id="pageGame" class="page">
+  <div class="center">
+    <div class="topbar">
+      <span class="pill" id="phasePill">Phase: LOBBY</span>
+      <span class="pill">You: <span id="youId2" class="k">—</span></span>
+
+      <!-- ✅ Host ID shown + copy button -->
+      <span class="pill">Room ID: <span id="roomIdText" class="k">—</span></span>
+      <button id="copyRoomBtn" class="primary copyBtn" type="button" title="Copy Room ID">
+        📋 Copy Room ID
+      </button>
+
+      <span class="pill">Alive: <span id="aliveCount">0</span></span>
+      <span class="pill">Timer: <span id="timer">—</span></span>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <h2>Players</h2>
+        <div class="list" id="playersList2"></div>
+
+        <h2>Host Controls</h2>
+        <div class="row">
+          <label>Role Set</label>
+          <select id="roleSet">
+            <option value="classic" selected>Classic (Thief/Healer/Guard + Citizens)</option>
+            <option value="small">Small (Thief + Healer + Citizens)</option>
+          </select>
+        </div>
+        <button class="good" id="btnStart" disabled>Start (Deal Cards)</button>
+        <button id="btnNext" disabled>Next Phase</button>
+        <div class="hint" style="margin-top:10px">
+          Host starts the game, then switches phases Night ↔ Day.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your Card</h2>
+        <div id="roleArea" class="roleCard">
+          <div class="roleTop">
+            <div class="roleBadge">🃏</div>
+            <div>
+              <div class="roleTitle">Waiting for cards…</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">Host must press Start.</div>
+            </div>
+          </div>
+          <p class="roleDesc">Once the game starts, your role will appear here.</p>
+        </div>
+
+        <div class="actions">
+          <div class="row">
+            <label>Pick a player</label>
+            <select id="targetSel" disabled></select>
+          </div>
+          <button id="btnAction" disabled>Night Action</button>
+          <button class="bad" id="btnVote" disabled>Vote (Day)</button>
+          <div class="hint" id="actionHint">Actions unlock after Start.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h2>Game Log</h2>
+          <div id="log" class="hint"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Chat</h2>
+        <div id="chat" class="chatbox"></div>
+        <div class="row" style="margin-top:10px">
+          <input id="chatInput" placeholder="Type message..." disabled />
+        </div>
+        <button id="btnSend" disabled>Send</button>
+        <div class="hint" style="margin-top:10px">
+          Use chat to discuss suspects (especially during Day).
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const pageLobby = $("pageLobby");
+  const pageGame  = $("pageGame");
+
+  const statusEl = $("status");
+  const playersList = $("playersList");
+  const playersList2 = $("playersList2");
+  const playerCountEl = $("playerCount");
+
+  const youIdEl = $("youId");
+  const youIdEl2 = $("youId2");
+  const hostPill = $("hostPill");
+
+  const phasePill = $("phasePill");
+  const aliveCountEl = $("aliveCount");
+  const timerEl = $("timer");
+  const logEl = $("log");
+
+  const roleArea = $("roleArea");
+  const targetSel = $("targetSel");
+  const btnAction = $("btnAction");
+  const btnVote = $("btnVote");
+  const actionHint = $("actionHint");
+
+  const chatBox = $("chat");
+  const chatInput = $("chatInput");
+  const btnSend = $("btnSend");
+
+  const btnStart = $("btnStart");
+  const btnNext = $("btnNext");
+
+  // ✅ Room ID UI
+  const roomIdText = $("roomIdText");
+  const copyRoomBtn = $("copyRoomBtn");
+
+  function showPage(which){
+    if(which === "game"){
+      pageLobby.classList.remove("active");
+      pageGame.classList.add("active");
+    } else {
+      pageGame.classList.remove("active");
+      pageLobby.classList.add("active");
+    }
+  }
+
+  function setStatus(t){ statusEl.textContent = t; }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function log(t){
+    const d=document.createElement("div");
+    d.textContent="• "+t;
+    logEl.prepend(d);
+  }
+  function chat(name, text){
+    const d=document.createElement("div");
+    d.className="msg";
+    d.innerHTML=`<b>${escapeHtml(name)}:</b> ${escapeHtml(text)}`;
+    chatBox.appendChild(d);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  const ROLES = {
+    THIEF:{ key:"THIEF", title:"Ramadan Thief", icon:"🕶️", team:"bad", teamLabel:"Bad", desc:"At Night, pick a player to eliminate." },
+    HEALER:{ key:"HEALER", title:"Sadaqah Healer", icon:"🤲", team:"good", teamLabel:"Good", desc:"At Night, pick a player to save." },
+    GUARD:{ key:"GUARD", title:"Masjid Guard", icon:"🛡️", team:"good", teamLabel:"Good", desc:"At Night, guard a player (blocks the Thief)." },
+    CITIZEN:{ key:"CITIZEN", title:"Neighbor (Citizen)", icon:"🕌", team:"good", teamLabel:"Good", desc:"No Night action. Help in chat and vote during Day." }
+  };
+
+  let peer=null, isHost=false, myId=null, hostId=null;
+  const conns = new Map(); // host only
+  let connHost=null;       // client only
+
+  let timer=null, timeLeft=null;
+  let hostSnapshotPump=null;
+
+  const state = {
+    started:false,
+    phase:"LOBBY",
+    players:{},
+    night:{ thiefTarget:null, healerSave:null, guardProtect:null },
+    votes:{}
+  };
+
+  function alivePlayers(){ return Object.values(state.players).filter(p=>p.alive); }
+  function goodBadCounts(){
+    let good=0,bad=0;
+    for(const p of alivePlayers()) (p.team==="bad") ? bad++ : good++;
+    return {good,bad};
+  }
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function updatePlayersUI(){
+    const sorted = Object.values(state.players).sort((a,b)=>a.name.localeCompare(b.name));
+    playerCountEl.textContent = sorted.length;
+
+    playersList.innerHTML = "";
+    playersList2.innerHTML = "";
+
+    for(const p of sorted){
+      const isMe = p.id===myId;
+      const aliveTxt = p.alive ? `<span class="alive">Alive</span>` : `<span class="dead">Out</span>`;
+      const html = `
+        <div class="player">
+          <div>
+            <div class="name">${escapeHtml(p.name)} ${isMe ? '<span class="pill">you</span>' : ''}</div>
+            <div class="small"><span class="k">${p.id.slice(0,8)}</span> · ${aliveTxt}</div>
+          </div>
+        </div>`;
+      playersList.insertAdjacentHTML("beforeend", html);
+      playersList2.insertAdjacentHTML("beforeend", html);
+    }
+  }
+
+  function renderRoleCard(){
+    const me = state.players[myId];
+    if(state.started && me && me.roleKey){
+      const r=ROLES[me.roleKey];
+      roleArea.innerHTML = `
+        <div class="roleTop">
+          <div class="roleBadge">${r.icon}</div>
+          <div>
+            <div class="roleTitle">${escapeHtml(r.title)}</div>
+            <div class="roleTeam">
+              Team:
+              <span class="${r.team==='good'?'teamGood':'teamBad'}">${escapeHtml(r.teamLabel)}</span>
+            </div>
+          </div>
+        </div>
+        <p class="roleDesc">${escapeHtml(r.desc)}</p>
+      `;
+    } else {
+      roleArea.innerHTML = `
+        <div class="roleTop">
+          <div class="roleBadge">🃏</div>
+          <div>
+            <div class="roleTitle">Waiting for cards…</div>
+            <div class="muted" style="font-size:12px;margin-top:4px">Host must press Start.</div>
+          </div>
+        </div>
+        <p class="roleDesc">Once the game starts, your role will appear here.</p>
+      `;
+    }
+  }
+
+  // ✅ keep room id visible (Host ID)
+  function updateRoomIdUI(){
+    const rid = hostId || (isHost ? myId : null);
+    roomIdText.textContent = rid ? rid : "—";
+    copyRoomBtn.disabled = !rid;
+  }
+
+  async function copyTextSmart(text){
+    // Try Clipboard API
+    try{
+      await navigator.clipboard.writeText(text);
+      return true;
+    }catch(_e){
+      // Fallback
+      try{
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }catch(_e2){
+        return false;
+      }
+    }
+  }
+
+  copyRoomBtn.addEventListener("click", async () => {
+    const rid = hostId || (isHost ? myId : null);
+    if(!rid) return;
+
+    const old = copyRoomBtn.textContent;
+    const ok = await copyTextSmart(rid);
+
+    copyRoomBtn.textContent = ok ? "✅ Copied!" : "❌ Copy failed";
+    setTimeout(()=> copyRoomBtn.textContent = old, 1400);
+  });
+
+  function updateUI(){
+    youIdEl.textContent = myId || "—";
+    youIdEl2.textContent = myId || "—";
+    hostPill.textContent = hostId || "—";
+
+    phasePill.textContent = "Phase: " + state.phase;
+    aliveCountEl.textContent = alivePlayers().length;
+
+    renderRoleCard();
+
+    // targets
+    targetSel.innerHTML="";
+    const aliveOther = alivePlayers().filter(p=>p.id!==myId);
+    for(const p of aliveOther){
+      const opt=document.createElement("option");
+      opt.value=p.id;
+      opt.textContent = p.name + " ("+p.id.slice(0,6)+")";
+      targetSel.appendChild(opt);
+    }
+
+    const me = state.players[myId];
+    const meAlive = me ? !!me.alive : false;
+    const inNight = state.phase==="NIGHT";
+    const inDay   = state.phase==="DAY";
+    const inLobby = state.phase==="LOBBY";
+    const inEnd   = state.phase==="END";
+
+    targetSel.disabled = !(state.started && meAlive && (inNight || inDay));
+    btnAction.disabled = true;
+    btnVote.disabled = true;
+
+    chatInput.disabled = !(myId && (connHost || isHost || conns.size>0)) || inLobby || inEnd;
+    btnSend.disabled = chatInput.disabled;
+
+    if(!state.started || !meAlive || inLobby || inEnd){
+      actionHint.textContent = inLobby ? "Waiting for Host to start." : (inEnd ? "Game ended." : "No actions now.");
+      btnAction.textContent = "Night Action";
+    } else if(inNight){
+      if(me.roleKey==="THIEF"){
+        btnAction.disabled=false; btnAction.textContent="Night: Eliminate";
+        actionHint.textContent="Pick a target, then submit.";
+      } else if(me.roleKey==="HEALER"){
+        btnAction.disabled=false; btnAction.textContent="Night: Save";
+        actionHint.textContent="Pick a target, then submit.";
+      } else if(me.roleKey==="GUARD"){
+        btnAction.disabled=false; btnAction.textContent="Night: Guard";
+        actionHint.textContent="Pick a target, then submit.";
+      } else {
+        actionHint.textContent="Citizen: no Night action.";
+        btnAction.textContent="Night Action";
+      }
+    } else if(inDay){
+      btnVote.disabled=false; btnVote.textContent="Vote to Exile";
+      actionHint.textContent="Discuss in chat, then vote.";
+      btnAction.textContent="Night Action";
+    }
+
+    btnStart.disabled = !(isHost && !state.started && Object.keys(state.players).length>=2);
+    btnNext.disabled  = !(isHost && state.started && state.phase!=="END");
+
+    updatePlayersUI();
+    updateRoomIdUI(); // ✅ update room id every UI refresh
+  }
+
+  function setTimer(seconds){
+    clearInterval(timer);
+    timeLeft = seconds;
+    timerEl.textContent = seconds+"s";
+    timer = setInterval(()=>{
+      timeLeft--;
+      timerEl.textContent = timeLeft+"s";
+      if(timeLeft<=0){
+        clearInterval(timer);
+        timer=null;
+        timerEl.textContent="0s";
+        if(isHost && state.started && state.phase!=="END") nextPhase();
+      }
+    },1000);
+  }
+
+  function sendToHost(msg){ if(connHost && connHost.open) connHost.send(msg); }
+  function sendToClient(id,msg){ const c=conns.get(id); if(c && c.open) c.send(msg); }
+  function broadcast(msg){ for(const c of conns.values()) if(c.open) c.send(msg); }
+
+  function hostBroadcastSnapshot(){
+    broadcast({type:"snapshot", state});
+    updateUI();
+  }
+  function startHostSnapshotPump(){
+    if(hostSnapshotPump) clearInterval(hostSnapshotPump);
+    hostSnapshotPump = setInterval(()=>{ if(isHost) hostBroadcastSnapshot(); }, 1000);
+  }
+
+  function dealRoles(roleSet){
+    const ids = Object.keys(state.players);
+    let roles = (roleSet==="small") ? ["THIEF","HEALER"] : ["THIEF","HEALER","GUARD"];
+    while(roles.length<ids.length) roles.push("CITIZEN");
+    shuffle(ids); shuffle(roles);
+    for(let i=0;i<ids.length;i++){
+      const id=ids[i], roleKey=roles[i];
+      state.players[id].roleKey=roleKey;
+      state.players[id].team=ROLES[roleKey].team;
+      state.players[id].alive=true;
+    }
+  }
+
+  function startGame(){
+    if(!isHost) return;
+    state.started=true;
+    state.phase="NIGHT";
+    state.night={ thiefTarget:null, healerSave:null, guardProtect:null };
+    state.votes={};
+    dealRoles($("roleSet").value);
+
+    for(const id of Object.keys(state.players)){
+      if(id===myId) continue;
+      sendToClient(id,{type:"start", you:{id, roleKey: state.players[id].roleKey}});
+    }
+
+    log("Cards dealt. Night begins.");
+    broadcast({type:"system", text:"Cards dealt. Night begins."});
+    setTimer(45);
+    hostBroadcastSnapshot();
+  }
+
+  function resolveNight(){
+    const t=state.night.thiefTarget, s=state.night.healerSave, g=state.night.guardProtect;
+    let killed=null;
+    if(t){
+      const blocked=(g && g===t);
+      const saved=(s && s===t);
+      if(!blocked && !saved) killed=t;
+    }
+    if(killed && state.players[killed]) state.players[killed].alive=false;
+    state.night={ thiefTarget:null, healerSave:null, guardProtect:null };
+
+    if(killed){
+      const nm=state.players[killed].name;
+      log("Dawn: "+nm+" is out.");
+      broadcast({type:"system", text:"Dawn: "+nm+" is out."});
+    } else {
+      log("Dawn: no one was eliminated.");
+      broadcast({type:"system", text:"Dawn: no one was eliminated."});
+    }
+  }
+
+  function resolveVotes(){
+    const aliveSet = new Set(alivePlayers().map(p=>p.id));
+    const tally=new Map();
+
+    for(const [voter,target] of Object.entries(state.votes)){
+      if(!aliveSet.has(voter) || !aliveSet.has(target)) continue;
+      tally.set(target,(tally.get(target)||0)+1);
+    }
+
+    let max=0, top=[];
+    for(const [tid,c] of tally.entries()){
+      if(c>max){max=c;top=[tid];}
+      else if(c===max) top.push(tid);
+    }
+
+    let exiled=null;
+    if(max>0 && top.length===1) exiled=top[0];
+    state.votes={};
+
+    if(exiled && state.players[exiled]){
+      const nm=state.players[exiled].name;
+      state.players[exiled].alive=false;
+      log("Exile: "+nm+" was voted out.");
+      broadcast({type:"system", text:"Exile: "+nm+" was voted out."});
+    } else {
+      log("Exile: no decision (tie / no votes).");
+      broadcast({type:"system", text:"Exile: no decision (tie / no votes)."});
+    }
+  }
+
+  function checkWin(){
+    const {good,bad}=goodBadCounts();
+    if(bad>0 && bad>=good){
+      state.phase="END";
+      broadcast({type:"system", text:"🏁 Thief side wins."});
+      log("🏁 Thief side wins.");
+      return true;
+    }
+    if(bad===0){
+      state.phase="END";
+      broadcast({type:"system", text:"🏁 Community wins."});
+      log("🏁 Community wins.");
+      return true;
+    }
+    return false;
+  }
+
+  function nextPhase(){
+    if(!isHost || !state.started) return;
+
+    if(state.phase==="NIGHT"){
+      resolveNight();
+      if(checkWin()){ clearInterval(timer); timer=null; timerEl.textContent="—"; hostBroadcastSnapshot(); return; }
+      state.phase="DAY";
+      log("Day: discuss and vote.");
+      broadcast({type:"system", text:"Day: discuss and vote."});
+      setTimer(60);
+      hostBroadcastSnapshot();
+      return;
+    }
+
+    if(state.phase==="DAY"){
+      resolveVotes();
+      if(checkWin()){ clearInterval(timer); timer=null; timerEl.textContent="—"; hostBroadcastSnapshot(); return; }
+      state.phase="NIGHT";
+      log("Night: roles act secretly.");
+      broadcast({type:"system", text:"Night: roles act secretly."});
+      setTimer(45);
+      hostBroadcastSnapshot();
+      return;
+    }
+  }
+
+  function initPeer(){
+    peer = new Peer();
+
+    peer.on("open",(id)=>{
+      myId=id;
+      updateUI();
+
+      if(isHost){
+        hostId=myId; // ✅ host id is the room id
+        setStatus("✅ Room created. Share Room ID: "+hostId);
+
+        const name = ($("myName").value.trim() || "Player").slice(0,20);
+        state.players[myId]={id:myId,name,alive:true};
+
+        startHostSnapshotPump();
+        updateUI();
+        showPage("game");
+        log("You are the Host. Copy Room ID and share it, then press Start.");
+        chat("System","Host: copy the Room ID and share it, then press Start.");
+      } else {
+        setStatus("Peer ready. Connecting to host…");
+      }
+    });
+
+    peer.on("connection",(conn)=>{
+      if(!isHost){ conn.close(); return; }
+      bindHostConn(conn);
+    });
+
+    peer.on("error",(e)=>{
+      setStatus("Peer error: "+e.type);
+      log("Peer error: "+e.type);
+    });
+  }
+
+  function bindHostConn(conn){
+    conn.on("open",()=>{
+      conns.set(conn.peer, conn);
+      hostBroadcastSnapshot();
+      log("Player connected: "+conn.peer);
+    });
+    conn.on("data",(msg)=>handleHostMessage(conn.peer,msg));
+    conn.on("close",()=>{
+      conns.delete(conn.peer);
+      delete state.players[conn.peer];
+      hostBroadcastSnapshot();
+      log("Player left: "+conn.peer);
+    });
+  }
+
+  function connectToHost(rid){
+    hostId=rid;
+    connHost = peer.connect(hostId);
+
+    connHost.on("open",()=>{
+      setStatus("✅ Connected. Entering game…");
+      const name = ($("myName").value.trim() || "Player").slice(0,20);
+      sendToHost({type:"hello", name});
+      showPage("game");
+      updateUI();
+      chat("System","Connected. Waiting for Host to press Start.");
+    });
+
+    connHost.on("data",(msg)=>handleClientMessage(msg));
+
+    connHost.on("close",()=>{
+      setStatus("Disconnected from host.");
+      connHost=null;
+      state.started=false;
+      state.phase="LOBBY";
+      updateUI();
+      showPage("lobby");
+    });
+  }
+
+  function handleHostMessage(fromId,msg){
+    if(!msg || typeof msg!=="object") return;
+
+    if(msg.type==="hello"){
+      const name=String(msg.name||"Player").slice(0,20);
+      state.players[fromId]={id:fromId,name,alive:true};
+      broadcast({type:"system", text: name+" joined the room."});
+      hostBroadcastSnapshot();
+      return;
+    }
+
+    if(msg.type==="chat"){
+      const sender=state.players[fromId]?.name || fromId.slice(0,6);
+      const text=String(msg.text||"").slice(0,300);
+      broadcast({type:"chat", name: sender, text});
+      chat(sender,text);
+      return;
+    }
+
+    if(msg.type==="action"){
+      if(state.phase!=="NIGHT") return;
+      const me=state.players[fromId];
+      if(!me || !me.alive) return;
+      const targetId=msg.targetId;
+      if(!state.players[targetId] || !state.players[targetId].alive) return;
+
+      if(me.roleKey==="THIEF") state.night.thiefTarget=targetId;
+      else if(me.roleKey==="HEALER") state.night.healerSave=targetId;
+      else if(me.roleKey==="GUARD") state.night.guardProtect=targetId;
+
+      sendToClient(fromId,{type:"system", text:"✅ Action submitted."});
+      return;
+    }
+
+    if(msg.type==="vote"){
+      if(state.phase!=="DAY") return;
+      const voter=state.players[fromId];
+      if(!voter || !voter.alive) return;
+      const targetId=msg.targetId;
+      if(!state.players[targetId] || !state.players[targetId].alive) return;
+      state.votes[fromId]=targetId;
+      sendToClient(fromId,{type:"system", text:"✅ Vote recorded."});
+      return;
+    }
+  }
+
+  function handleClientMessage(msg){
+    if(!msg || typeof msg!=="object") return;
+
+    if(msg.type==="snapshot"){
+      Object.assign(state, msg.state);
+      updateUI();
+      return;
+    }
+
+    if(msg.type==="start"){
+      if(state.players[myId]){
+        state.players[myId].roleKey = msg.you.roleKey;
+        state.players[myId].team = ROLES[msg.you.roleKey].team;
+      }
+      updateUI();
+      chat("System","Cards dealt. Check your role.");
+      return;
+    }
+
+    if(msg.type==="chat"){ chat(msg.name,msg.text); return; }
+    if(msg.type==="system"){ chat("System", msg.text); log(msg.text); return; }
+  }
+
+  // UI events
+  $("btnHost").addEventListener("click",()=>{
+    if(peer) return;
+    isHost=true;
+    setStatus("Creating room…");
+    initPeer();
+  });
+
+  $("btnJoin").addEventListener("click",()=>{
+    if(peer) return;
+    const rid=$("hostId").value.trim();
+    if(!rid){ alert("Paste Room ID first."); return; }
+    isHost=false;
+    setStatus("Starting…");
+    initPeer();
+
+    const iv=setInterval(()=>{
+      if(myId){
+        clearInterval(iv);
+        connectToHost(rid);
+      }
+    },80);
+  });
+
+  $("btnBack").addEventListener("click",()=> showPage("lobby"));
+
+  btnSend.addEventListener("click",()=>{
+    const t=chatInput.value.trim();
+    if(!t) return;
+    chatInput.value="";
+    const name = ($("myName").value.trim() || "Player").slice(0,20);
+
+    if(isHost){
+      broadcast({type:"chat", name, text:t});
+      chat(name,t);
+    } else {
+      sendToHost({type:"chat", text:t});
+    }
+  });
+  chatInput.addEventListener("keydown",(e)=>{ if(e.key==="Enter") btnSend.click(); });
+
+  btnAction.addEventListener("click",()=>{
+    const targetId=targetSel.value;
+    if(!targetId) return;
+    if(isHost) handleHostMessage(myId,{type:"action", targetId});
+    else sendToHost({type:"action", targetId});
+  });
+
+  btnVote.addEventListener("click",()=>{
+    const targetId=targetSel.value;
+    if(!targetId) return;
+    if(isHost) handleHostMessage(myId,{type:"vote", targetId});
+    else sendToHost({type:"vote", targetId});
+  });
+
+  btnStart.addEventListener("click", startGame);
+  btnNext.addEventListener("click", nextPhase);
+
+  $("myName").addEventListener("input",()=>{
+    const nm = ($("myName").value.trim() || "Player").slice(0,20);
+    if(myId && state.players[myId]){
+      state.players[myId].name = nm;
+      if(isHost) hostBroadcastSnapshot();
+      else sendToHost({type:"hello", name:nm});
+      updateUI();
+    }
+  });
+
+  // init
+  timerEl.textContent="—";
+  updateUI();
+  chat("System","Ready: Create or Join a room, then Host presses Start.");
+})();
+</script>
+</body>
+</html>
